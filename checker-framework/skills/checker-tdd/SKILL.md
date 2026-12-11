@@ -1,0 +1,18 @@
+---
+name: checker-tdd
+description: Drive a Checker Framework rule or bug fix from a hand-derived Java typing judgment through red, green, and refactor. Use for compiler fixtures, unexpected acceptance or rejection, and diagnostic regressions.
+---
+
+# Test the judgment at the compiler
+
+1. **Fix the oracle.** Read the rule ID, assumptions and worked example. Write down the expected effective types or flow facts at the decisive line. Derive acceptance or the first failed premise. Give the example an ID and specify the expected checker, severity, key and source site. If the spec admits two answers, present the example for a semantic decision before changing code or expectations.
+2. **Write a pair.** Construct a well-formed Java client that should pass and a neighbor that changes the decisive premise and should fail. For flow, place the use before and after the refining or invalidating event. Verify that plain Java accepts both. In a CF per-directory suite, put an expectation immediately above the offending line, e.g. `// :: error: (assignment)` when that is the agreed key. A raw compiler harness must compare diagnostics itself. Keep the positive case free of unexpected diagnostics.
+3. **Observe red.** Run the pinned compiler and processor on the actual fixtures. Prove activation with the processor name in a processing trace or a known diagnostic in an on/off control under the same configuration. Record command, expected and actual diagnostic sets, and the mismatch tied to the rule. A missing dependency, wrong processor, crash, timeout or unrelated javac error is a harness failure. Repair it and repeat. If both predictions already hold via inherited behavior, verify the test is discovered and sensitive (change its expectation in a scratch run). Record a characterization and skip a production edit.
+4. **Go green.** Implement the least change that enforces the established premise. Compare the full diagnostic set including missing, extra, misplaced and wrong-severity messages. Keep the original oracle. A rule change requires the researcher's semantic rationale, revised derivations, and a record of the affected examples. Suppressions, blanket exclusions and weaker typing rules cannot stand in for a fix.
+5. **Regress and refactor.** Run the pair, adjacent cases sharing the changed hook, and the existing regression suite. Compare legacy failures with the recorded baseline. Refactor only after the judgments hold and run the same checks again. Preserve the decisive fixture and update the rule mapping with test IDs, commands, results and remaining gaps. Claim support only for constructs within the specified, examined fragment.
+
+## When red is surprising
+
+Reduce the program until removing one expression changes the diagnostic. Reproduce with the same classpath, processor options, JDK, stubs and suppression settings as the original. Locate the *first* mismatch with the hand derivation. Inspect the declared/defaulted type for a bad input, the type factory for a bad expression type, the CFG store for a stale fact, or the visitor for a missing check. Test one explanation by varying one input. Confirm the fix on the unreduced program.
+
+CF 4.5.0 provides `-Ashowchecks` for subtype checks, `-AstubDebug` for model loading, and `-Aflowdotdir=DIR -Averbosecfg` for annotated control-flow graphs. Check the project's release before using them. See the [testing conventions](https://github.com/typetools/checker-framework/blob/dd4e082c80521362596529a455f0f30e2a8f3e10/checker/tests/README.md) and [debugging options](https://checkerframework.org/releases/4.5.0/manual/manual.html#creating-debugging-options).

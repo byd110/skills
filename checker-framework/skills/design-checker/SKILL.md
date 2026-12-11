@@ -1,0 +1,15 @@
+---
+name: design-checker
+description: Map agreed Java typing judgments to a Checker Framework architecture and independently testable implementation slices. Use for a new checker or a specified change to a legacy checker.
+---
+
+# Design from rules to compiler behavior
+
+1. Gather the scoped guarantee, rule IDs, worked examples, glossary, decisions and open questions. Use project equivalents of `TYPE-SYSTEM.md` and `EXAMPLES.md`. If a disputed premise changes the acceptance boundary, identify the blocked examples and return that question to the researcher. Plan the independent rules.
+2. Inspect the actual or proposed CF release, JDK, compiler invocation, existing checker, tests, library models and packaging. For a legacy change, trace one current judgment through this path. Mark inherited behavior, intentional changes, and current discrepancies. Cite release-specific source symbols and an analogous upstream checker where one exists.
+3. Choose the smallest architecture that can enforce the premises. Compare an existing checker or configuration, the Subtyping Checker for a declared hierarchy, specialized infrastructure such as accumulation, a change to the legacy checker, and a custom Base Checker. Eliminate candidates by a distinguishing rule or deployment constraint. For each gap that seems to require Java code, consult the [extension point guide](references/extension-points.md) and verify the choice against the pinned release.
+4. Write `CHECKER-DESIGN.md`. Record the chosen route, rejected alternatives and reasons, versions, compiler entry point, supported qualifiers and defaults, integration with flow and library models, diagnostic sites and keys, and the user-facing artifact. Include only components required by the rules. For stateful systems, show the abstract state before and after one representative transfer and join. Identify which inherited operations carry a semantic assumption and how to examine them.
+5. Start or update `RULE-MAPPING.md`. For **each stable rule ID** record its interpretation, planned or inherited implementation path and symbol, positive and negative example/test IDs, assumptions and unsupported cases, and proof/verification status. Mark design targets as planned. One hook may implement several rules and one rule may span several hooks. Give interactions their own evidence.
+6. Write tickets as independently verifiable changes. Each names rule IDs, dependencies, one observable judgment pair, the compiler command or harness, expected diagnostic and site, and completion evidence. For example, start with explicit qualified assignments from source through diagnostics, then add a literal whose inferred type changes one assignment. Build a branch-refinement slice only after the relevant introduction and comparison rules exist.
+
+Finish when every in-scope rule and example has a design path or named blocker, and the first ready ticket can be verified at the compiler. Return design and matrix locations and the dependency order. A framework limitation that changes a guarantee needs a researcher decision.
